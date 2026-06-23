@@ -2,6 +2,7 @@
 // https://orm.drizzle.team/docs/sql-schema-declaration
 
 import { index, pgTableCreator } from "drizzle-orm/pg-core";
+import { nanoid } from "nanoid";
 
 /**
  * This is an example of how to use the multi-project schema feature of Drizzle ORM. Use the same
@@ -9,13 +10,16 @@ import { index, pgTableCreator } from "drizzle-orm/pg-core";
  *
  * @see https://orm.drizzle.team/docs/goodies#multi-project-schema
  */
+export const getId = () => nanoid();
 export const createTable = pgTableCreator((name) => `t3-auth_${name}`);
 
-export const posts = createTable(
-  "post",
+export const users = createTable(
+  "users",
   (d) => ({
-    id: d.integer().primaryKey().generatedByDefaultAsIdentity(),
+    id: d.text().primaryKey().$defaultFn(getId),
     name: d.varchar({ length: 256 }),
+    email: d.varchar({ length: 256 }).notNull().unique(),
+    password: d.varchar({ length: 256 }).notNull(),
     createdAt: d
       .timestamp({ withTimezone: true })
       .$defaultFn(() => /* @__PURE__ */ new Date())
