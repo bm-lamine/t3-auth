@@ -12,6 +12,12 @@ export const env = createEnv({
       .enum(["development", "test", "production"])
       .default("development"),
     AUTH_SECRET: z.string().trim(),
+    EMAIL_SERVER_USER: z.string().trim(),
+    EMAIL_SERVER_PASSWORD: z.string().trim(),
+    EMAIL_SERVER_HOST: z.string().trim(),
+    MAILPIT_SMTP_PORT: z.coerce.number(),
+    MAILPIT_WEB_PORT: z.coerce.number(),
+    EMAIL_FROM: z.string().trim(),
   },
 
   /**
@@ -31,6 +37,12 @@ export const env = createEnv({
     DATABASE_URL: process.env.DATABASE_URL,
     NODE_ENV: process.env.NODE_ENV,
     AUTH_SECRET: process.env.AUTH_SECRET,
+    EMAIL_SERVER_USER: process.env.EMAIL_SERVER_USER,
+    EMAIL_SERVER_PASSWORD: process.env.EMAIL_SERVER_PASSWORD,
+    MAILPIT_SMTP_PORT: process.env.MAILPIT_SMTP_PORT,
+    MAILPIT_WEB_PORT: process.env.MAILPIT_WEB_PORT,
+    EMAIL_FROM: process.env.EMAIL_FROM,
+    EMAIL_SERVER_HOST: process.env.EMAIL_SERVER_HOST,
     // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
   },
   /**

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { View } from "~/components/features/auth/view-renderer";
+import { SignInWithMagicLink } from "~/components/features/auth/SignInWithMagicLink";
+import { View } from "~/components/features/auth/ViewRender";
 
 export default function HomePage() {
   return (
@@ -7,7 +8,7 @@ export default function HomePage() {
       <p>My T3 App</p>
       <View
         auth={<Link href="/dashboard">Dashboard</Link>}
-        guest={<Link href="/auth/login">Login</Link>}
+        guest={<SignInWithMagicLink />}
       />
     </div>
   );

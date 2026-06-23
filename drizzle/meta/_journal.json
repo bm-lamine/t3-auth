@@ -8,6 +8,13 @@
       "when": 1782152710750,
       "tag": "0000_spooky_black_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782206113825,
+      "tag": "0001_familiar_captain_stacy",
+      "breakpoints": true
     }
   ]
 }

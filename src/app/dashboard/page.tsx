@@ -1,7 +1,7 @@
 "use server";
 
 import Link from "next/link";
-import { SignoutButton } from "~/components/features/auth/signout-button";
+import { SignoutButton } from "~/components/features/auth/SignOutButton";
 import { auth } from "~/server/auth";
 
 export default async function DashboardPage() {
