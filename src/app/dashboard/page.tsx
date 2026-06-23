@@ -1,25 +1,18 @@
-"use server";
+"use client";
 
-import Link from "next/link";
 import { SignoutButton } from "~/components/features/auth/SignOutButton";
-import { auth } from "~/server/auth";
+import { useSession } from "~/lib/auth-client";
 
-export default async function DashboardPage() {
-  const ctx = await auth();
+export default function DashboardPage() {
+  const { data, error } = useSession();
+  if (error || !data) return null;
 
   return (
     <div className="flex min-h-screen items-center justify-center">
-      {ctx ? (
-        <div className="flex flex-col items-center justify-center gap-4">
-          <p>You are logged in, {ctx.user?.name}</p>
-          <SignoutButton />
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center gap-4">
-          <p>You must be logged in to view this page.</p>
-          <Link href={"/auth/login"}>Login</Link>
-        </div>
-      )}
+      <div className="flex flex-col items-center justify-center gap-4">
+        <p>You are logged in, {data.user.name}</p>
+        <SignoutButton />
+      </div>
     </div>
   );
 }

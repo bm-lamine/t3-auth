@@ -2,6 +2,7 @@ import "~/styles/globals.css";
 
 import { type Metadata } from "next";
 import { Figtree } from "next/font/google";
+import { Toaster } from "~/components/ui/sonner";
 import { cn } from "~/lib/utils";
 
 const figtree = Figtree({
@@ -20,7 +21,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={cn("font-sans", figtree.variable)}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Toaster richColors closeButton />
+      </body>
     </html>
   );
 }

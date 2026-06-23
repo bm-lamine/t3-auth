@@ -1,9 +1,8 @@
 // Example model schema from the Drizzle docs
 // https://orm.drizzle.team/docs/sql-schema-declaration
 
-import { pgTableCreator, primaryKey } from "drizzle-orm/pg-core";
+import { index, pgTableCreator } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
-import type { AdapterAccountType } from "next-auth/adapters";
 
 /**
  * This is an example of how to use the multi-project schema feature of Drizzle ORM. Use the same
@@ -11,95 +10,46 @@ import type { AdapterAccountType } from "next-auth/adapters";
  *
  * @see https://orm.drizzle.team/docs/goodies#multi-project-schema
  */
+
 export const getId = () => nanoid();
 export const createTable = pgTableCreator((name) => `t3-auth_${name}`);
 
-export const users = createTable("users", (d) => ({
-  id: d.text().primaryKey().$defaultFn(getId),
-  name: d.varchar({ length: 256 }),
-  email: d.varchar({ length: 256 }).notNull().unique(),
-  password: d.varchar({ length: 256 }).notNull(),
-  emailVerified: d.timestamp({ withTimezone: true, mode: "date" }),
-  image: d.text(),
-  createdAt: d
-    .timestamp({ withTimezone: true })
-    .$defaultFn(() => /* @__PURE__ */ new Date())
+export const user = createTable("user", (d) => ({
+  id: d.text("id").primaryKey(),
+  name: d.text("name").notNull(),
+  email: d.text("email").notNull().unique(),
+  emailVerified: d.boolean("email_verified").default(false).notNull(),
+  image: d.text("image"),
+  createdAt: d.timestamp("created_at").defaultNow().notNull(),
+  updatedAt: d
+    .timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
-  updatedAt: d.timestamp({ withTimezone: true }).$onUpdate(() => new Date()),
 }));
 
-export const accounts = createTable(
+export const account = createTable(
   "account",
   (d) => ({
+    id: d.text("id").primaryKey(),
+    accountId: d.text("account_id").notNull(),
+    providerId: d.text("provider_id").notNull(),
     userId: d
-      .text("userId")
+      .text("user_id")
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    type: d.text("type").$type<AdapterAccountType>().notNull(),
-    provider: d.text("provider").notNull(),
-    providerAccountId: d.text("providerAccountId").notNull(),
-    refresh_token: d.text("refresh_token"),
-    access_token: d.text("access_token"),
-    expires_at: d.integer("expires_at"),
-    token_type: d.text("token_type"),
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: d.text("access_token"),
+    refreshToken: d.text("refresh_token"),
+    idToken: d.text("id_token"),
+    accessTokenExpiresAt: d.timestamp("access_token_expires_at"),
+    refreshTokenExpiresAt: d.timestamp("refresh_token_expires_at"),
     scope: d.text("scope"),
-    id_token: d.text("id_token"),
-    session_state: d.text("session_state"),
+    password: d.text("password"),
+    createdAt: d.timestamp("created_at").defaultNow().notNull(),
+    updatedAt: d
+      .timestamp("updated_at")
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
   }),
-  (account) => [
-    {
-      compoundKey: primaryKey({
-        columns: [account.provider, account.providerAccountId],
-      }),
-    },
-  ],
-);
-
-// export const sessions = createTable("session", (d) => ({
-//   sessionToken: d.text("sessionToken").primaryKey(),
-//   userId: d
-//     .text("userId")
-//     .notNull()
-//     .references(() => users.id, { onDelete: "cascade" }),
-//   expires: d.timestamp("expires", { mode: "date" }).notNull(),
-// }));
-
-export const verificationTokens = createTable(
-  "verificationToken",
-  (d) => ({
-    identifier: d.text("identifier").notNull(),
-    token: d.text("token").notNull(),
-    expires: d.timestamp("expires", { mode: "date" }).notNull(),
-  }),
-  (verificationToken) => [
-    {
-      compositePk: primaryKey({
-        columns: [verificationToken.identifier, verificationToken.token],
-      }),
-    },
-  ],
-);
-
-export const authenticators = createTable(
-  "authenticator",
-  (d) => ({
-    credentialID: d.text("credentialID").notNull().unique(),
-    userId: d
-      .text("userId")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    providerAccountId: d.text("providerAccountId").notNull(),
-    credentialPublicKey: d.text("credentialPublicKey").notNull(),
-    counter: d.integer("counter").notNull(),
-    credentialDeviceType: d.text("credentialDeviceType").notNull(),
-    credentialBackedUp: d.boolean("credentialBackedUp").notNull(),
-    transports: d.text("transports"),
-  }),
-  (authenticator) => [
-    {
-      compositePK: primaryKey({
-        columns: [authenticator.userId, authenticator.credentialID],
-      }),
-    },
-  ],
+  (table) => [index("account_userId_idx").on(table.userId)],
 );
